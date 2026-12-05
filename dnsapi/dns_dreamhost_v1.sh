@@ -182,14 +182,14 @@ _dh_v1_wait_for_task() {
   _resp="$1"
   _action="$2"
 
-  _task_id="$(printf '%s' "${_resp}" | _egrep_o '"taskId":"[0-9]+"' | _egrep_o '[0-9]+')"
+  _task_id="$(printf '%s\n' "${_resp}" | sed -n 's/.*"taskId"[[:space:]]*:[[:space:]]*"\([0-9][0-9]*\)".*/\1/p')"
   if [ -z "${_task_id}" ]; then
     if _contains "${_resp}" '"code"'; then
       _err "DreamHost v1: ${_action} failed: ${_resp}"
       return 1
     fi
-    _debug "DreamHost v1: ${_action}: no taskId, assuming synchronous success."
-    return 0
+    _err "DreamHost v1: ${_action} returned no task ID."
+    return 1
   fi
 
   _debug "DreamHost v1: polling task ${_task_id} for ${_action}"
